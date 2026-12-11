@@ -50,7 +50,6 @@ cursor.execute('''
                 FROM distances
                ''')
 first_distance = cursor.fetchall()[0][0]
-print(f"star 1: {first_distance}")
 
 # for the second answer, the different waypoint values need a ranking system to reorder them correctly
 # the other logic is the same
@@ -100,4 +99,8 @@ cursor.execute('''
                 FROM distances
                ''')
 second_distance = cursor.fetchall()[0][0]
+
+connection.close()
+
+print(f"star 1: {first_distance}")
 print(f"star 2: {second_distance}")
