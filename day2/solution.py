@@ -46,25 +46,58 @@ cursor.execute('''
                     FROM diffs
                 )
                 SELECT
-                    sum(distance)
+                    SUM(distance)
                 FROM distances
                ''')
 first_distance = cursor.fetchall()[0][0]
 print(f"star 1: {first_distance}")
 
-# program = ["o", "b", "b", "v", "b"]
-
-# program = list(day2)
-
-# distance = 0
-# prev_c = "r"
-# for c in program:
-#     position = waypoints.index(c)
-#     prev_position = waypoints.index(prev_c)
-#     if position <= prev_position:
-#         distance += (6 + position - prev_position)
-#     else:
-#         distance += (position - prev_position)
-#     prev_c = c
-
-# print(distance)
+# for the second answer, the different waypoint values need a ranking system to reorder them correctly
+# the other logic is the same
+# r starts - RANK 0
+# v is furthest from r - RANK 1
+# b is furthest from v - RANK 2
+# g is furthest from b - RANK 3
+# y is furthest from g - RANK 4
+# o is furthest from y - RANK 5
+cursor.execute('''
+                WITH
+                ranks AS (
+                    SELECT
+                        waypoint,
+                        position,
+                        CASE
+                            WHEN waypoint = 'r' THEN 0
+                            WHEN waypoint = 'v' THEN 1
+                            WHEN waypoint = 'b' THEN 2
+                            WHEN waypoint = 'g' THEN 3
+                            WHEN waypoint = 'y' THEN 4
+                            WHEN waypoint = 'o' THEN 5
+                        END AS rank
+                    FROM day2
+                    ORDER BY rank ASC
+                ),
+                diffs AS (
+                    SELECT
+                        waypoint,
+                        position,
+                        position - LAG(position) OVER () AS diff
+                    FROM ranks
+                ),
+                distances AS (
+                    SELECT
+                        waypoint,
+                        position,
+                        diff,
+                        CASE
+                            WHEN diff <= 0 THEN 6 + diff
+                            ELSE diff
+                        END AS distance
+                    FROM diffs
+                )
+                SELECT
+                    SUM(distance)
+                FROM distances
+               ''')
+second_distance = cursor.fetchall()[0][0]
+print(f"star 2: {second_distance}")
